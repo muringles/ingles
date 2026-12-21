@@ -61,7 +61,7 @@ function choose() {
 }
 $('list').onchange = choose;
 
-Promise.all([load('verbos_irregulares.csv'), load('verbos_regulares.csv')])
+Promise.all([load('./verbos_irregulares_reduced.csv'), load('./verbos_regulares_reduced.csv')])
   .then(result => { lists = result; choose(); $('next').focus(); })
   .catch(() => { $('verb').textContent = 'No se han podido leer los CSV'; });
 </script>
