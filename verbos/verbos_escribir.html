@@ -100,7 +100,7 @@ $('form').addEventListener('submit', e => {
 $('skip').onclick = () => current && next();
 $('mode').onchange = () => { bag = []; hits = total = 0; $('score').textContent = ''; if (current) next(); };
 
-Promise.all([load('verbos_irregulares.csv'), load('verbos_regulares.csv')])
+Promise.all([load('verbos/verbos_irregulares_reduced.csv'), load('verbos/verbos_regulares_reduced.csv')])
   .then(([i, r]) => { data.i = i; data.r = r; next(); })
   .catch(() => {
     $('verb').textContent = 'Sin datos';
