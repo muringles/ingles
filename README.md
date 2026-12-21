@@ -14,3 +14,7 @@
 - [Gramática A2](A2.md)
 - [Gramática B1](A1.md)
 - [Gramática B2](A2.md)
+
+Verbos:
+- [Irregulares](verbos_irregulares.md)
+- [Regulares](verbos_regulares.md)
