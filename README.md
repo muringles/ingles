@@ -18,3 +18,4 @@
 Verbos:
 - [Irregulares](verbos_irregulares.md)
 - [Regulares](verbos_regulares.md)
+- [Examen traduccion verbos](verbos_test_traduccion.html)

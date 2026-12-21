@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verbos</title>
+<style>
+:root{--bg:#e8eef7;--ink:#14213d;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#101828;--ink:#eef2fa;color-scheme:dark}}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;background:var(--bg)}
+select{align-self:center;margin-top:1rem;font:1rem system-ui,sans-serif;padding:.5rem;background:var(--bg);color:var(--ink);border:2px solid var(--ink)}
+button{width:100%;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;border:0;padding:2rem 1rem;background:var(--bg);color:var(--ink);font:1.3rem/1.5 system-ui,sans-serif;text-align:center;cursor:pointer;touch-action:manipulation}
+body{margin:0}
+#prev{min-height:4rem}
+#verb{margin:auto;font:700 clamp(3rem,14vw,6rem)/1.1 Georgia,serif;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<select id="list" aria-label="Lista de verbos">
+<option value="0">Irregulares</option>
+<option value="1">Regulares</option>
+<option value="all">Todos</option>
+</select>
+<button id="next" aria-live="polite">
+<span id="prev"></span>
+<span id="verb">…</span>
+</button>
+<script>
+const $ = id => document.getElementById(id);
+let lists = [], verbs = [], bag = [], current;
+
+async function load(file) {
+  const res = await fetch(file);
+  if (!res.ok) throw new Error(file);
+  const text = await res.text();
+  return text.replace(/^\uFEFF/, '').trim().split(/\r?\n/).slice(1).map(line => {
+    const c = line.split(';').map(s => s.replace(/^"|"$/g, '').replace(/""/g, '"'));
+    return {inf: c[1], es: c[4]};
+  });
+}
+
+// Verbo al azar, sin repetir hasta agotar la lista
+function next() {
+  if (!verbs.length) return;
+  if (current) $('prev').textContent = current.inf + ': ' + current.es;
+  if (!bag.length) bag = [...verbs];
+  current = bag.splice(Math.floor(Math.random() * bag.length), 1)[0];
+  $('verb').textContent = current.inf;
+}
+
+$('next').onclick = next;
+
+// Cambiar de lista empieza de cero
+function choose() {
+  const v = $('list').value;
+  verbs = v === 'all' ? lists.flat() : lists[v] || [];
+  bag = [];
+  current = null;
+  $('prev').textContent = '';
+  next();
+}
+$('list').onchange = choose;
+
+Promise.all([load('verbos_irregulares.csv'), load('verbos_regulares.csv')])
+  .then(result => { lists = result; choose(); $('next').focus(); })
+  .catch(() => { $('verb').textContent = 'No se han podido leer los CSV'; });
+</script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repaso de verbos en inglés</title>
+<style>
+:root{--bg:#e8eef7;--card:#fff;--ink:#14213d;--blue:#2446c7;--ok:#146c43;--bad:#b3261e;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#101828;--card:#1b2538;--ink:#eef2fa;--blue:#93aaff;--ok:#6fd3a0;--bad:#ff9d94;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.05rem/1.5 system-ui,sans-serif}
+main{max-width:32rem;margin:auto;padding:1.5rem 1rem}
+h1{font-size:1.2rem}
+.card{background:var(--card);border-top:.5rem solid var(--blue);padding:1.5rem}
+#verb{font:700 clamp(2.5rem,12vw,4rem)/1.1 Georgia,serif;margin:.5rem 0;overflow-wrap:anywhere}
+label{display:block;margin-top:.8rem}
+input,select,button{font:inherit;color:inherit;background:var(--card);border:2px solid var(--blue);padding:.6rem}
+input{width:100%}
+button{cursor:pointer;margin:1rem .5rem 0 0}
+button[type=submit]{background:var(--blue);color:var(--card)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+</style>
+</head>
+<body>
+<main>
+<h1>Repaso de verbos en inglés</h1>
+<label>Practicar
+<select id="mode">
+<option value="i">Irregulares</option>
+<option value="r">Regulares</option>
+<option value="a">Todos</option>
+</select></label>
+<p id="score" aria-live="polite"></p>
+<form class="card" id="form" autocomplete="off">
+<div id="verb">Cargando…</div>
+<div id="es"></div>
+<label>Pasado simple <input id="past" autocapitalize="off" spellcheck="false"></label>
+<label>Participio <input id="part" autocapitalize="off" spellcheck="false"></label>
+<p id="result" aria-live="polite"></p>
+<button type="submit" id="go">Comprobar</button>
+<button type="button" id="skip">Saltar</button>
+</form>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const data = {i: [], r: []};
+let bag = [], current, answered = false, hits = 0, total = 0;
+
+// CSV separado por punto y coma, con comillas opcionales
+function parse(text) {
+  return text.replace(/^\uFEFF/, '').trim().split(/\r?\n/).slice(1).map(line => {
+    const c = line.split(';').map(s => s.replace(/^"|"$/g, '').replace(/""/g, '"'));
+    return {inf: c[1], past: c[2], part: c[3], es: c[4]};
+  });
+}
+
+async function load(file) {
+  const res = await fetch(file);
+  if (!res.ok) throw new Error(file);
+  return parse(await res.text());
+}
+
+// Saca verbos sin repetir hasta agotar la lista
+function next() {
+  if (!bag.length) {
+    const m = $('mode').value;
+    bag = m === 'a' ? [...data.i, ...data.r] : [...data[m]];
+  }
+  current = bag.splice(Math.floor(Math.random() * bag.length), 1)[0];
+  answered = false;
+  $('verb').textContent = current.inf;
+  $('es').textContent = current.es;
+  $('past').value = $('part').value = $('result').textContent = '';
+  $('go').textContent = 'Comprobar';
+  $('past').focus();
+}
+
+// "got / gotten" admite cualquiera de las formas, o ambas
+function correct(input, answer) {
+  const clean = s => s.toLowerCase().split('/').map(x => x.trim()).filter(Boolean);
+  const given = clean(input), valid = clean(answer);
+  return given.length > 0 && given.every(g => valid.includes(g));
+}
+
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!current) return;
+  if (answered) return next();
+  const ok = correct($('past').value, current.past) && correct($('part').value, current.part);
+  answered = true;
+  total++;
+  if (ok) hits++;
+  $('result').className = ok ? 'ok' : 'bad';
+  $('result').textContent = (ok ? 'Correcto: ' : 'No es correcto. Era: ') + current.past + ', ' + current.part;
+  $('score').textContent = `Aciertos: ${hits} de ${total}`;
+  $('go').textContent = 'Siguiente';
+  $('go').focus();
+});
+$('skip').onclick = () => current && next();
+$('mode').onchange = () => { bag = []; hits = total = 0; $('score').textContent = ''; if (current) next(); };
+
+Promise.all([load('verbos_irregulares.csv'), load('verbos_regulares.csv')])
+  .then(([i, r]) => { data.i = i; data.r = r; next(); })
+  .catch(() => {
+    $('verb').textContent = 'Sin datos';
+    $('es').textContent = 'No se han podido leer los CSV. Deben estar en la misma carpeta que index.html y la página debe abrirse desde un servidor, como GitHub Pages.';
+  });
+</script>
+</body>
+</html>
