@@ -10,7 +10,7 @@
 
 ## Gramática
 
-- [Gramática A1](a1.md#gramática)
-- [Gramática A2](a2.md#gramática)
-- [Gramática B1](b1.md#gramática)
-- [Gramática B2](b2.md#gramática)
+- [Gramática A1](A1.md#gramática)
+- [Gramática A2](A2.md#gramática)
+- [Gramática B1](A1.md#gramática)
+- [Gramática B2](A2.md#gramática)
