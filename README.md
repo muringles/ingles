@@ -16,6 +16,6 @@
 - [Gramática B2](A2.md)
 
 Verbos:
-- [Irregulares](verbos\verbos_irregulares.md)
-- [Regulares](verbos\verbos_regulares.md)
-- [Examen traduccion verbos](verbos\verbos_test_traduccion.html)
+- [Irregulares](./verbos/verbos_irregulares.md)
+- [Regulares](./verbos/verbos_regulares.md)
+- [Examen traduccion verbos](./verbos/verbos_test_traduccion.html)
