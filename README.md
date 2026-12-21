@@ -1,3 +1,4 @@
 # Índice
 
-* [Gram Future forms Will, be going to, present continuous Ex2.html](./Gram Future forms Will, be going to, present continuous Ex2.html)
+* Gramatica:
+  * [Gram Future forms Will, be going to, present continuous Ex2.html](<gram/Gram Future forms Will, be going to, present continuous Ex2.html>)
